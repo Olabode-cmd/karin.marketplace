@@ -1,0 +1,48 @@
+{
+  "expo": {
+    "name": "karin",
+    "slug": "karin",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/karin.png",
+    "scheme": "karin",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#639922",
+        "foregroundImage": "./assets/images/karin-no-bg.png"
+      },
+      "edgeToEdgeEnabled": true,
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "output": "static",
+      "favicon": "./assets/images/karin.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/karin-no-bg.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#639922",
+          "dark": {
+            "backgroundColor": "#4a7319"
+          }
+        }
+      ],
+      "expo-secure-store",
+      "expo-font"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}
