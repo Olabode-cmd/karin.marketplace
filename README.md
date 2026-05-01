@@ -22,11 +22,7 @@ cd karin
 # 2. Install dependencies
 npm install
 
-# 3. Add environment variables
-# Create a .env file in the project root:
-echo "EXPO_PUBLIC_PAYSTACK_PUBLIC_KEY=pk_test_your_key_here" > .env
-
-# 4. Start the dev server
+# 3. Start the dev server
 npx expo start
 ```
 
@@ -62,12 +58,6 @@ OTP:         123456
 - Mock payment via Paystack (test mode)
 - Order confirmation and order history
 - Authentication (login/logout) with protected routes
-
----
-
-## Architecture
-
-See [assessment.txt](./assessment.txt) for a full breakdown of architectural decisions — state management, auth, API layer, form validation, payment flow, and styling choices.
 
 ---
 
