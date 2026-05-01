@@ -1,10 +1,11 @@
 import React from 'react';
-import { View, KeyboardAvoidingView, Platform, ScrollView, TouchableOpacity } from 'react-native';
+import { View, Platform, ScrollView, TouchableOpacity } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { Logo } from '@/components/logo';
 import { Input, PasswordInput } from '@/components/input';
 import { Button } from '@/components/button';
@@ -22,9 +23,8 @@ export default function RegisterScreen() {
   } = useForm<RegisterFormData>({
     resolver: zodResolver(registerSchema),
     mode: 'onBlur',
+    defaultValues: { firstName: '', lastName: '', email: '', username: '', password: '' },
   });
-
-  const hasErrors = Object.keys(errors).length > 0;
 
   const onSubmit = (_data: RegisterFormData) => {
     Toast.show({
@@ -46,13 +46,9 @@ export default function RegisterScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-white">
-      <KeyboardAvoidingView
-        className="flex-1"
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      >
-        <ScrollView
+        <KeyboardAwareScrollView
           className="flex-1"
-          contentContainerClassName="px-5 pt-8 pb-10"
+          contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 32, paddingBottom: 40 }}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
@@ -163,7 +159,6 @@ export default function RegisterScreen() {
               fullWidth
               haptic
               loading={isSubmitting}
-              disabled={hasErrors}
               onPress={handlePress}
             >
               Create account
@@ -178,8 +173,7 @@ export default function RegisterScreen() {
               </TouchableOpacity>
             </View>
           </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
+        </KeyboardAwareScrollView>
     </SafeAreaView>
   );
 }

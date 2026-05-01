@@ -1,10 +1,11 @@
 import React from 'react';
-import { View, KeyboardAvoidingView, Platform, ScrollView, TouchableOpacity } from 'react-native';
+import { View, Platform, ScrollView, TouchableOpacity } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { Logo } from '@/components/logo';
 import { Input, PasswordInput } from '@/components/input';
 import { Button } from '@/components/button';
@@ -19,13 +20,12 @@ export default function LoginScreen() {
     control,
     handleSubmit,
     getValues,
-    formState: { errors, isSubmitting, isDirty },
+    formState: { errors, isSubmitting },
   } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
     mode: 'onBlur',
+    defaultValues: { username: '', password: '' },
   });
-
-  const hasErrors = Object.keys(errors).length > 0;
 
   const onSubmit = async (data: LoginFormData) => {
     try {
@@ -52,13 +52,9 @@ export default function LoginScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-white">
-      <KeyboardAvoidingView
-        className="flex-1"
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      >
-        <ScrollView
+        <KeyboardAwareScrollView
           className="flex-1"
-          contentContainerClassName="px-5 pt-8 pb-10"
+          contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 32, paddingBottom: 40 }}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
@@ -114,7 +110,6 @@ export default function LoginScreen() {
               fullWidth
               haptic
               loading={isSubmitting}
-              disabled={hasErrors}
               onPress={handlePress}
             >
               Login
@@ -129,8 +124,7 @@ export default function LoginScreen() {
               </TouchableOpacity>
             </View>
           </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
+        </KeyboardAwareScrollView>
     </SafeAreaView>
   );
 }

@@ -86,7 +86,11 @@ export const PasswordInput: React.FC<PasswordInputProps> = (props) => {
       {...props}
       secureTextEntry={!showPassword}
       rightIcon={
-        <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
+        <TouchableOpacity
+          onPress={() => setShowPassword(!showPassword)}
+          hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+          className="p-2"
+        >
           <StyledText variant="caption" weight="semibold" className="text-primary">
             {showPassword ? 'Hide' : 'Show'}
           </StyledText>
