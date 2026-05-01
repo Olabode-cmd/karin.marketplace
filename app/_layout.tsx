@@ -5,8 +5,16 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import Toast from 'react-native-toast-message';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
+import { StatusBar } from 'expo-status-bar';
 import { useFonts, DMSans_400Regular, DMSans_500Medium, DMSans_600SemiBold, DMSans_700Bold } from '@expo-google-fonts/dm-sans';
 import { Manrope_400Regular, Manrope_500Medium, Manrope_600SemiBold, Manrope_700Bold } from '@expo-google-fonts/manrope';
+
+// Suppress hugeicons-react-native internal key-spread warning
+const _error = console.error;
+console.error = (...args) => {
+  if (typeof args[0] === 'string' && args[0].includes('key') && args[0].includes('spread')) return;
+  _error(...args);
+};
 
 SplashScreen.preventAutoHideAsync();
 
@@ -45,8 +53,10 @@ export default function RootLayout() {
   return (
     <KeyboardProvider>
       <QueryClientProvider client={queryClient}>
+        <StatusBar style="dark" translucent backgroundColor="transparent" />
         <Stack screenOptions={{ headerShown: false }}>
           <Stack.Screen name="index" />
+          <Stack.Screen name="onboarding" />
           <Stack.Screen name="(auth)" />
           <Stack.Screen name="(protected)" />
         </Stack>
