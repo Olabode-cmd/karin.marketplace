@@ -45,7 +45,6 @@ export class ErrorBoundary extends Component<Props, State> {
       return (
         <View className="flex-1 items-center justify-center bg-white px-6">
           <View className="items-center">
-            <Text className="text-6xl mb-4">⚠️</Text>
             <Text className="text-2xl font-bold text-gray-900 mb-2 text-center">
               Oops! Something went wrong
             </Text>

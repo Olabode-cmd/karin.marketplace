@@ -1,50 +1,88 @@
-# Welcome to your Expo app 👋
+# Karin — Product Management Dashboard
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A mobile shopping app built with React Native (Expo) and TypeScript. Browse products, manage a cart, and complete a mock checkout with Paystack.
 
-## Get started
+---
 
-1. Install dependencies
+## Prerequisites
 
-   ```bash
-   npm install
-   ```
+- Node.js 18+
+- npm
+- [Expo Go](https://expo.dev/go) on your phone, or an Android/iOS emulator
 
-2. Start the app
+---
 
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Setup
 
 ```bash
-npm run reset-project
+# 1. Clone the repo
+git clone <repo-url>
+cd karin
+
+# 2. Install dependencies
+npm install
+
+# 3. Add environment variables
+# Create a .env file in the project root:
+echo "EXPO_PUBLIC_PAYSTACK_PUBLIC_KEY=pk_test_your_key_here" > .env
+
+# 4. Start the dev server
+npx expo start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Scan the QR code with Expo Go, or press `a` (Android), `i` (iOS), or `w` (web) in the terminal.
 
-## Learn more
+---
 
-To learn more about developing your project with Expo, look at the following resources:
+## Test Credentials
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+**Login** (powered by [DummyJSON](https://dummyjson.com)):
+```
+Username: emilys
+Password: emilyspass
+```
 
-## Join the community
+**Paystack test card:**
+```
+Card number: 4084 0840 8408 4081
+Expiry:      any future date
+CVV:         408
+PIN:         0000
+OTP:         123456
+```
 
-Join our community of developers creating universal apps.
+---
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## Features
+
+- Product listing with search and category filtering
+- Product detail screen
+- Cart with quantity controls and AsyncStorage persistence
+- Checkout with address/contact form validation
+- Mock payment via Paystack (test mode)
+- Order confirmation and order history
+- Authentication (login/logout) with protected routes
+
+---
+
+## Architecture
+
+See [assessment.txt](./assessment.txt) for a full breakdown of architectural decisions — state management, auth, API layer, form validation, payment flow, and styling choices.
+
+---
+
+## Stack
+
+| Concern | Tool |
+|---|---|
+| Framework | React Native (Expo) + TypeScript |
+| Routing | Expo Router |
+| Server state | React Query (TanStack) |
+| Cart state | Context API + AsyncStorage |
+| Auth storage | Expo SecureStore |
+| HTTP | Axios |
+| Styling | NativeWind (TailwindCSS) |
+| Forms | React Hook Form + Zod |
+| Payment | Paystack (test mode) |
+| Icons | Hugeicons React Native |
+| Product API | DummyJSON |

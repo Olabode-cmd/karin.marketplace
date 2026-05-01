@@ -25,16 +25,17 @@ export default function ProductDetailScreen() {
   const [quantity, setQuantity] = useState(1);
 
   const { data: product, isLoading, isError } = useProduct(Number(id));
-  const { addToCart, isInCart, isAdding } = useCart();
+  const { addToCart, removeItem, isInCart, isAdding } = useCart();
 
   const inCart = product ? isInCart(product.id) : false;
   const discountedPrice = product
     ? product.price * (1 - product.discountPercentage / 100)
     : 0;
 
-  const handleAddToCart = () => {
+  const handleCartAction = () => {
     if (!product) return;
-    addToCart(product, quantity);
+    if (inCart) removeItem(product.id);
+    else addToCart(product, quantity);
   };
 
   if (isLoading) {
@@ -218,15 +219,15 @@ export default function ProductDetailScreen() {
           {/* Add to cart */}
           <View className="flex-1">
             <Button
-              variant={inCart ? 'outline' : 'primary'}
+              variant={inCart ? 'danger-outline' : 'primary'}
               size="md"
               fullWidth
               haptic
               loading={isAdding}
               disabled={product.stock === 0}
-              onPress={handleAddToCart}
+              onPress={handleCartAction}
             >
-              {inCart ? 'Add more' : 'Add to cart'}
+              {inCart ? 'Remove from cart' : 'Add to cart'}
             </Button>
           </View>
         </View>

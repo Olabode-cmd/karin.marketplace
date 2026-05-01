@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Pressable, ViewStyle } from 'react-native';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
+import * as Haptics from 'expo-haptics';
 import { StarIcon, ShoppingCart01Icon, Tick01Icon } from 'hugeicons-react-native';
 import { StyledText, Caption } from '@/components/styled-text';
 import { formatPrice } from '@/utils/currency';
@@ -25,7 +26,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, style }) => {
       className="bg-white rounded-2xl overflow-hidden"
       style={({ pressed }) => [{ opacity: pressed ? 0.92 : 1, flex: 1 }, style]}
     >
-      {/* Image */}
       <View className="bg-gray-50" style={{ aspectRatio: 1 }}>
         <Image
           source={{ uri: product.thumbnail }}
@@ -43,7 +43,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, style }) => {
         )}
       </View>
 
-      {/* Info */}
       <View className="p-3 gap-1">
         <Caption className="text-gray-400 capitalize" numberOfLines={1}>
           {product.category}
@@ -58,7 +57,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, style }) => {
           {product.title}
         </StyledText>
 
-        {/* Rating */}
         <View className="flex-row items-center gap-1 mt-0.5">
           <StarIcon size={11} color="#f59e0b" />
           <StyledText variant="label" weight="medium" className="text-gray-500">
@@ -66,7 +64,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, style }) => {
           </StyledText>
         </View>
 
-        {/* Price + Add to cart */}
         <View className="flex-row items-center justify-between mt-1">
           <View>
             <StyledText variant="caption" weight="bold" className="text-gray-900">
@@ -83,7 +80,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, style }) => {
             )}
           </View>
           <Pressable
-            onPress={(e) => { e.stopPropagation?.(); addToCart(product); }}
+            onPress={(e) => {
+              e.stopPropagation?.();
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              addToCart(product);
+            }}
             disabled={isAdding}
             className={`p-2 rounded-xl ${inCart ? 'bg-primary' : 'bg-gray-100'}`}
             hitSlop={4}

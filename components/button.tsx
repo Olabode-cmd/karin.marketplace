@@ -19,6 +19,7 @@ type ButtonVariant =
   | "outline"
   | "ghost"
   | "danger"
+  | "danger-outline"
   | "light";
 type ButtonSize = "sm" | "md" | "lg";
 
@@ -37,6 +38,7 @@ const variantStyles: Record<ButtonVariant, string> = {
   outline: "bg-transparent border-2 border-primary",
   ghost: "bg-transparent",
   danger: "bg-red-500",
+  "danger-outline": "bg-transparent border-2 border-red-500",
   light: "bg-white/15",
 };
 
@@ -46,6 +48,7 @@ const textVariantStyles: Record<ButtonVariant, string> = {
   outline: "text-primary",
   ghost: "text-gray-900",
   danger: "text-white",
+  "danger-outline": "text-red-500",
   light: "text-white",
 };
 
@@ -117,7 +120,9 @@ export const Button: React.FC<ButtonProps> = ({
       {loading ? (
         <ActivityIndicator
           color={
-            variant === "outline" || variant === "ghost" ? "#639922" : "#ffffff"
+            variant === "outline" || variant === "ghost" ? "#639922"
+            : variant === "danger-outline" ? "#ef4444"
+            : "#ffffff"
           }
           size="small"
         />
