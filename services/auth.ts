@@ -1,5 +1,6 @@
 import apiClient from './api';
 import * as SecureStore from 'expo-secure-store';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { STORAGE_KEYS } from '@/constants/config';
 import { AuthResponse, LoginCredentials, User } from '@/types';
 
@@ -12,7 +13,7 @@ export const authService = {
 
     await SecureStore.setItemAsync(STORAGE_KEYS.AUTH_TOKEN, data.accessToken);
     await SecureStore.setItemAsync(STORAGE_KEYS.REFRESH_TOKEN, data.refreshToken);
-    await SecureStore.setItemAsync(STORAGE_KEYS.USER_DATA, data.username);
+    await AsyncStorage.setItem(STORAGE_KEYS.USER_DATA, data.username);
 
     return data;
   },
@@ -37,13 +38,14 @@ export const authService = {
 
   getCurrentUser: async (): Promise<User> => {
     const { data } = await apiClient.get<User>('/auth/me');
+    await AsyncStorage.setItem(STORAGE_KEYS.USER_DATA, data.username);
     return data;
   },
 
   logout: async (): Promise<void> => {
     await SecureStore.deleteItemAsync(STORAGE_KEYS.AUTH_TOKEN);
     await SecureStore.deleteItemAsync(STORAGE_KEYS.REFRESH_TOKEN);
-    await SecureStore.deleteItemAsync(STORAGE_KEYS.USER_DATA);
+    await AsyncStorage.removeItem(STORAGE_KEYS.USER_DATA);
   },
 
   getStoredToken: async (): Promise<string | null> => {
@@ -51,6 +53,6 @@ export const authService = {
   },
 
   getStoredUsername: async (): Promise<string | null> => {
-    return await SecureStore.getItemAsync(STORAGE_KEYS.USER_DATA);
+    return await AsyncStorage.getItem(STORAGE_KEYS.USER_DATA);
   },
 };

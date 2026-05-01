@@ -6,22 +6,17 @@ import { Product } from '@/types';
 import { authService } from '@/services/auth';
 import Toast from 'react-native-toast-message';
 
-/**
- * Cart data is stored with username as an identifier to prevent
- * a case where user B logs into the account on the device
- * but sees the cart for user A
- */
-
-const useUsername = () =>
-  useQuery({
-    queryKey: ['username'],
-    queryFn: authService.getStoredUsername,
-    staleTime: Infinity,
-  });
+const getUsername = () => authService.getStoredUsername();
 
 export const useCart = () => {
   const queryClient = useQueryClient();
-  const { data: username } = useUsername();
+
+  const { data: username } = useQuery({
+    queryKey: ['username'],
+    queryFn: getUsername,
+    staleTime: Infinity,
+    gcTime: Infinity,
+  });
 
   const { data: cart } = useQuery({
     queryKey: [QUERY_KEYS.CART, username],
@@ -31,10 +26,14 @@ export const useCart = () => {
   });
 
   const invalidate = () =>
-    queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.CART, username] });
+    queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.CART] });
 
   const addToCart = useMutation({
-    mutationFn: (payload: AddToCartPayload) => cartStore.addItem(username!, payload),
+    mutationFn: async (payload: AddToCartPayload) => {
+      const user = await getUsername();
+      if (!user) throw new Error('Not authenticated');
+      return cartStore.addItem(user, payload);
+    },
     onSuccess: () => {
       invalidate();
       Toast.show({ type: 'success', text1: 'Added to cart' });
@@ -45,12 +44,20 @@ export const useCart = () => {
   });
 
   const updateQuantity = useMutation({
-    mutationFn: (payload: UpdateCartItemPayload) => cartStore.updateQuantity(username!, payload),
+    mutationFn: async (payload: UpdateCartItemPayload) => {
+      const user = await getUsername();
+      if (!user) throw new Error('Not authenticated');
+      return cartStore.updateQuantity(user, payload);
+    },
     onSuccess: invalidate,
   });
 
   const removeItem = useMutation({
-    mutationFn: (productId: number) => cartStore.removeItem(username!, productId),
+    mutationFn: async (productId: number) => {
+      const user = await getUsername();
+      if (!user) throw new Error('Not authenticated');
+      return cartStore.removeItem(user, productId);
+    },
     onSuccess: () => {
       invalidate();
       Toast.show({ type: 'success', text1: 'Item removed' });
@@ -58,7 +65,11 @@ export const useCart = () => {
   });
 
   const clearCart = useMutation({
-    mutationFn: () => cartStore.clear(username!),
+    mutationFn: async () => {
+      const user = await getUsername();
+      if (!user) throw new Error('Not authenticated');
+      return cartStore.clear(user);
+    },
     onSuccess: invalidate,
   });
 

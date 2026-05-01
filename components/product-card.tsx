@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Pressable, ViewStyle } from 'react-native';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import { StarIcon, ShoppingCart01Icon } from 'hugeicons-react-native';
+import { StarIcon, ShoppingCart01Icon, Tick01Icon } from 'hugeicons-react-native';
 import { StyledText, Caption } from '@/components/styled-text';
 import { formatPrice } from '@/utils/currency';
 import { Product } from '@/types';
@@ -88,10 +88,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, style }) => {
             className={`p-2 rounded-xl ${inCart ? 'bg-primary' : 'bg-gray-100'}`}
             hitSlop={4}
           >
-            <ShoppingCart01Icon
-              size={15}
-              color={inCart ? '#ffffff' : '#374151'}
-            />
+            {inCart
+              ? <Tick01Icon size={15} color="#ffffff" />
+              : <ShoppingCart01Icon size={15} color="#374151" />
+            }
           </Pressable>
         </View>
       </View>
