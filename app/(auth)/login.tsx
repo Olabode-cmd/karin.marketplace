@@ -18,11 +18,14 @@ export default function LoginScreen() {
   const {
     control,
     handleSubmit,
-    formState: { errors, isSubmitting, isValid },
+    getValues,
+    formState: { errors, isSubmitting, isDirty },
   } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
     mode: 'onBlur',
   });
+
+  const hasErrors = Object.keys(errors).length > 0;
 
   const onSubmit = async (data: LoginFormData) => {
     try {
@@ -35,6 +38,16 @@ export default function LoginScreen() {
         text2: 'Invalid username or password.',
       });
     }
+  };
+
+  const handlePress = () => {
+    const values = getValues();
+    const isEmpty = !values.username?.trim() || !values.password?.trim();
+    if (isEmpty) {
+      Toast.show({ type: 'error', text1: 'Fields required', text2: 'Please fill in all fields.' });
+      return;
+    }
+    handleSubmit(onSubmit)();
   };
 
   return (
@@ -67,7 +80,7 @@ export default function LoginScreen() {
               render={({ field: { onChange, onBlur, value } }) => (
                 <Input
                   label="Username"
-                  placeholder="e.g. emilys"
+                  placeholder="Enter your username"
                   autoCapitalize="none"
                   autoCorrect={false}
                   value={value}
@@ -101,8 +114,8 @@ export default function LoginScreen() {
               fullWidth
               haptic
               loading={isSubmitting}
-              disabled={!isValid}
-              onPress={handleSubmit(onSubmit)}
+              disabled={hasErrors}
+              onPress={handlePress}
             >
               Login
             </Button>

@@ -17,11 +17,14 @@ export default function RegisterScreen() {
   const {
     control,
     handleSubmit,
-    formState: { errors, isSubmitting, isValid },
+    getValues,
+    formState: { errors, isSubmitting },
   } = useForm<RegisterFormData>({
     resolver: zodResolver(registerSchema),
     mode: 'onBlur',
   });
+
+  const hasErrors = Object.keys(errors).length > 0;
 
   const onSubmit = (_data: RegisterFormData) => {
     Toast.show({
@@ -29,6 +32,16 @@ export default function RegisterScreen() {
       text1: 'API not ready',
       text2: 'Registration is not available yet.',
     });
+  };
+
+  const handlePress = () => {
+    const v = getValues();
+    const isEmpty = !v.firstName?.trim() || !v.lastName?.trim() || !v.email?.trim() || !v.username?.trim() || !v.password?.trim();
+    if (isEmpty) {
+      Toast.show({ type: 'error', text1: 'Fields required', text2: 'Please fill in all fields.' });
+      return;
+    }
+    handleSubmit(onSubmit)();
   };
 
   return (
@@ -150,8 +163,8 @@ export default function RegisterScreen() {
               fullWidth
               haptic
               loading={isSubmitting}
-              disabled={!isValid}
-              onPress={handleSubmit(onSubmit)}
+              disabled={hasErrors}
+              onPress={handlePress}
             >
               Create account
             </Button>

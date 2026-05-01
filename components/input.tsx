@@ -20,47 +20,57 @@ export const Input: React.FC<InputProps> = ({
   rightIcon,
   containerClassName = '',
   inputClassName = '',
+  onFocus,
+  onBlur,
   ...props
 }) => {
+  const [focused, setFocused] = useState(false);
+
+  const borderColor = error
+    ? 'border-red-400'
+    : focused
+    ? 'border-primary'
+    : 'border-gray-200';
+
+  const bgColor = props.editable === false ? 'bg-gray-50' : 'bg-gray-50';
+
   return (
-    <View className={`${containerClassName}`}>
+    <View className={containerClassName}>
       {label && (
-        <Label className="text-gray-700 mb-2">
+        <Label weight="medium" className="text-gray-600 mb-1.5">
           {label}
         </Label>
       )}
-      
+
       <View
-        className={`
-          flex-row items-center border rounded-lg px-4
-          ${error ? 'border-red-500' : 'border-gray-300'}
-          ${props.editable === false ? 'bg-gray-100' : 'bg-white'}
-        `}
+        className={`flex-row items-center border rounded-xl px-4 ${borderColor} ${bgColor}`}
       >
-        {leftIcon && <View className="mr-2">{leftIcon}</View>}
-        
+        {leftIcon && <View className="mr-3">{leftIcon}</View>}
+
         <TextInput
-          className={`
-            flex-1 py-3 text-base text-gray-900
-            ${inputClassName}
-          `}
-          placeholderTextColor="#9ca3af"
+          className={`flex-1 py-4 text-gray-900 ${inputClassName}`}
+          style={{ fontFamily: 'Manrope_400Regular', fontSize: 15 }}
+          placeholderTextColor="#a1a1aa"
+          onFocus={(e) => {
+            setFocused(true);
+            onFocus?.(e);
+          }}
+          onBlur={(e) => {
+            setFocused(false);
+            onBlur?.(e);
+          }}
           {...props}
         />
-        
-        {rightIcon && <View className="ml-2">{rightIcon}</View>}
+
+        {rightIcon && <View className="ml-3">{rightIcon}</View>}
       </View>
-      
+
       {error && (
-        <Caption className="text-red-500 mt-1">
-          {error}
-        </Caption>
+        <Caption className="text-red-500 mt-1.5">{error}</Caption>
       )}
-      
+
       {helperText && !error && (
-        <Caption className="text-gray-500 mt-1">
-          {helperText}
-        </Caption>
+        <Caption className="text-gray-400 mt-1.5">{helperText}</Caption>
       )}
     </View>
   );
@@ -90,10 +100,7 @@ interface TextAreaProps extends InputProps {
   rows?: number;
 }
 
-export const TextArea: React.FC<TextAreaProps> = ({
-  rows = 4,
-  ...props
-}) => {
+export const TextArea: React.FC<TextAreaProps> = ({ rows = 4, ...props }) => {
   return (
     <Input
       {...props}
@@ -109,22 +116,15 @@ interface SearchInputProps extends Omit<InputProps, 'leftIcon'> {
   onClear?: () => void;
 }
 
-export const SearchInput: React.FC<SearchInputProps> = ({
-  onClear,
-  value,
-  ...props
-}) => {
+export const SearchInput: React.FC<SearchInputProps> = ({ onClear, value, ...props }) => {
   return (
     <Input
       {...props}
       value={value}
-      leftIcon={
-        <Text className="text-gray-400 text-lg">🔍</Text>
-      }
       rightIcon={
         value ? (
           <TouchableOpacity onPress={onClear}>
-            <Text className="text-gray-400 text-lg">✕</Text>
+            <StyledText variant="caption" className="text-gray-400">✕</StyledText>
           </TouchableOpacity>
         ) : undefined
       }
