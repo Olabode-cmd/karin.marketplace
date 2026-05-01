@@ -3,8 +3,7 @@ export const API_CONFIG = {
 } as const;
 
 export const PAYSTACK_CONFIG = {
-  PUBLIC_KEY: process.env.EXPO_PUBLIC_PAYSTACK_PUBLIC_KEY || 'pk_test_xxxxxxxxxxxxx',
-  SECRET_KEY: process.env.EXPO_PUBLIC_PAYSTACK_SECRET_KEY || 'sk_test_xxxxxxxxxxxxx',
+  PUBLIC_KEY: "pk_test_ae6cc241aadd01a17abb7a0272016cd504c4b1a7",
 } as const;
 
 export const STORAGE_KEYS = {

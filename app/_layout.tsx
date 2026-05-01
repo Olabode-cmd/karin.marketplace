@@ -6,6 +6,8 @@ import { useEffect } from 'react';
 import Toast from 'react-native-toast-message';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { StatusBar } from 'expo-status-bar';
+import { PaystackProvider } from 'react-native-paystack-webview';
+import { PAYSTACK_CONFIG } from '@/constants/config';
 import { useFonts, DMSans_400Regular, DMSans_500Medium, DMSans_600SemiBold, DMSans_700Bold } from '@expo-google-fonts/dm-sans';
 import { Manrope_400Regular, Manrope_500Medium, Manrope_600SemiBold, Manrope_700Bold } from '@expo-google-fonts/manrope';
 
@@ -52,16 +54,18 @@ export default function RootLayout() {
 
   return (
     <KeyboardProvider>
-      <QueryClientProvider client={queryClient}>
-        <StatusBar style="dark" translucent backgroundColor="transparent" />
-        <Stack screenOptions={{ headerShown: false }}>
-          <Stack.Screen name="index" />
-          <Stack.Screen name="onboarding" />
-          <Stack.Screen name="(auth)" />
-          <Stack.Screen name="(protected)" />
-        </Stack>
-        <Toast />
-      </QueryClientProvider>
+      <PaystackProvider publicKey={PAYSTACK_CONFIG.PUBLIC_KEY}>
+        <QueryClientProvider client={queryClient}>
+          <StatusBar style="dark" translucent backgroundColor="transparent" />
+          <Stack screenOptions={{ headerShown: false }}>
+            <Stack.Screen name="index" />
+            <Stack.Screen name="onboarding" />
+            <Stack.Screen name="(auth)" />
+            <Stack.Screen name="(protected)" />
+          </Stack>
+          <Toast />
+        </QueryClientProvider>
+      </PaystackProvider>
     </KeyboardProvider>
   );
 }

@@ -19,28 +19,18 @@ export interface Cart {
 
 export interface Order {
   id: string;
+  username: string;
   items: CartItem[];
   subtotal: number;
   tax: number;
   shipping: number;
   total: number;
-  shippingAddress: ShippingAddress;
-  status: OrderStatus;
+  status: 'paid';
   createdAt: string;
-  paymentReference?: string;
+  paymentReference: string;
 }
 
-export interface ShippingAddress {
-  fullName: string;
-  phone: string;
-  addressLine1: string;
-  addressLine2?: string;
-  city: string;
-  state: string;
-  postalCode: string;
-}
-
-export type OrderStatus = 'pending' | 'processing' | 'shipped' | 'delivered' | 'cancelled';
+export type OrderStatus = 'paid';
 
 export interface AddToCartPayload {
   product: Product;

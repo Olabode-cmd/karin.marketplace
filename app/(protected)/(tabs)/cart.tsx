@@ -1,12 +1,15 @@
 import React from 'react';
-import { View, ScrollView, Pressable } from 'react-native';
+import { View, ScrollView, Pressable, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { Delete02Icon, MinusSignIcon, PlusSignIcon } from 'hugeicons-react-native';
+import { usePaystack } from 'react-native-paystack-webview';
 import { useCart } from '@/hooks/use-cart';
+import { useOrders } from '@/hooks/use-orders';
+import { authService } from '@/services/auth';
 import { Button } from '@/components/button';
-import { H3, H4, BodyText, Caption, StyledText, Label } from '@/components/styled-text';
+import { H3, H4, BodyText, Caption, StyledText } from '@/components/styled-text';
 import { formatNaira } from '@/utils/currency';
 import { CartItem } from '@/types/cart';
 import { APP_CONFIG } from '@/constants/config';
@@ -18,7 +21,6 @@ const CartItemRow: React.FC<{
   onRemove: () => void;
 }> = ({ item, onIncrease, onDecrease, onRemove }) => (
   <View className="flex-row gap-3 py-4 border-b border-gray-100">
-    {/* Thumbnail */}
     <View className="bg-gray-50 rounded-xl overflow-hidden" style={{ width: 80, height: 80 }}>
       <Image
         source={{ uri: item.thumbnail }}
@@ -28,22 +30,14 @@ const CartItemRow: React.FC<{
       />
     </View>
 
-    {/* Info */}
     <View className="flex-1 gap-1">
-      <StyledText
-        variant="caption"
-        weight="medium"
-        className="text-gray-900"
-        numberOfLines={2}
-        style={{ lineHeight: 18 }}
-      >
+      <StyledText variant="caption" weight="medium" className="text-gray-900" numberOfLines={2} style={{ lineHeight: 18 }}>
         {item.title}
       </StyledText>
       <Caption weight="semibold" className="text-primary">
         {formatNaira(item.price)}
       </Caption>
 
-      {/* Quantity controls */}
       <View className="flex-row items-center gap-2 mt-1">
         <View className="flex-row items-center bg-gray-100 rounded-lg overflow-hidden">
           <Pressable onPress={onDecrease} className="px-2.5 py-2" hitSlop={4}>
@@ -56,14 +50,12 @@ const CartItemRow: React.FC<{
             <PlusSignIcon size={13} color="#374151" />
           </Pressable>
         </View>
-
         <Caption weight="medium" className="text-gray-500">
           = {formatNaira(item.price * item.quantity)}
         </Caption>
       </View>
     </View>
 
-    {/* Remove */}
     <Pressable onPress={onRemove} hitSlop={8} className="pt-1">
       <Delete02Icon size={18} color="#d1d5db" />
     </Pressable>
@@ -73,12 +65,36 @@ const CartItemRow: React.FC<{
 export default function CartScreen() {
   const router = useRouter();
   const { items, cart, updateQuantity, removeItem } = useCart();
-
+  const { placeOrder, isPlacing } = useOrders();
+  const { popup } = usePaystack();
   const isEmpty = items.length === 0;
+
+  const handleCheckout = async () => {
+    if (!cart || items.length === 0) return;
+    const email = await authService.getStoredUsername();
+
+    popup.checkout({
+      email: `${email}@karin.app`,
+      amount: cart.total,
+      onSuccess: async (res) => {
+        try {
+          await placeOrder(cart, res.transactionRef ?? 'ref');
+          router.replace('/(protected)/(tabs)/orders' as any);
+        } catch {
+          Alert.alert('Error', 'Payment received but order could not be saved.');
+        }
+      },
+      onCancel: () => {
+        Alert.alert('Payment cancelled', 'Your payment was not completed.');
+      },
+      onError: () => {
+        Alert.alert('Payment failed', 'Something went wrong. Please try again.');
+      },
+    });
+  };
 
   return (
     <SafeAreaView className="flex-1 bg-white" edges={['top']}>
-      {/* Header */}
       <View className="px-4 pt-4 pb-3 border-b border-gray-100">
         <H3 weight="bold" className="text-gray-900">My Cart</H3>
         {!isEmpty && (
@@ -120,33 +136,24 @@ export default function CartScreen() {
             ))}
           </ScrollView>
 
-          {/* Summary + checkout */}
           <View className="absolute bottom-0 left-0 right-0 bg-white border-t border-gray-100 px-4 pt-4 pb-8">
             <View className="gap-2 mb-4">
               <View className="flex-row justify-between">
                 <Caption className="text-gray-400">Subtotal</Caption>
-                <Caption weight="medium" className="text-gray-700">
-                  {formatNaira(cart?.subtotal ?? 0)}
-                </Caption>
+                <Caption weight="medium" className="text-gray-700">{formatNaira(cart?.subtotal ?? 0)}</Caption>
               </View>
               <View className="flex-row justify-between">
                 <Caption className="text-gray-400">Tax (8%)</Caption>
-                <Caption weight="medium" className="text-gray-700">
-                  {formatNaira(cart?.tax ?? 0)}
-                </Caption>
+                <Caption weight="medium" className="text-gray-700">{formatNaira(cart?.tax ?? 0)}</Caption>
               </View>
               <View className="flex-row justify-between">
                 <Caption className="text-gray-400">Shipping</Caption>
-                <Caption weight="medium" className="text-gray-700">
-                  {formatNaira(APP_CONFIG.SHIPPING_COST)}
-                </Caption>
+                <Caption weight="medium" className="text-gray-700">{formatNaira(APP_CONFIG.SHIPPING_COST)}</Caption>
               </View>
               <View className="h-px bg-gray-100 my-1" />
               <View className="flex-row justify-between">
                 <H4 weight="bold" className="text-gray-900">Total</H4>
-                <H4 weight="bold" className="text-primary">
-                  {formatNaira(cart?.total ?? 0)}
-                </H4>
+                <H4 weight="bold" className="text-primary">{formatNaira(cart?.total ?? 0)}</H4>
               </View>
             </View>
 
@@ -155,9 +162,10 @@ export default function CartScreen() {
               size="md"
               fullWidth
               haptic
-              onPress={() => router.push('/(protected)/checkout' as any)}
+              loading={isPlacing}
+              onPress={handleCheckout}
             >
-              Proceed to checkout
+              Pay {formatNaira(cart?.total ?? 0)}
             </Button>
           </View>
         </>
