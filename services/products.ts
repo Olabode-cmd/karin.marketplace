@@ -1,17 +1,16 @@
 import apiClient from './api';
 import { Product, ProductsResponse, ProductFilters } from '@/types';
+import { ProductCategory } from '@/types/product';
 
 export const productsService = {
   getProducts: async (filters?: ProductFilters): Promise<ProductsResponse> => {
     const params = new URLSearchParams();
-    
     if (filters?.limit) params.append('limit', filters.limit.toString());
     if (filters?.skip) params.append('skip', filters.skip.toString());
-
+    const query = params.toString();
     const { data } = await apiClient.get<ProductsResponse>(
-      `/products?${params.toString()}`
+      `/products${query ? `?${query}` : ''}`
     );
-    
     return data;
   },
 
@@ -20,21 +19,28 @@ export const productsService = {
     return data;
   },
 
-  searchProducts: async (query: string, limit = 20): Promise<ProductsResponse> => {
+  searchProducts: async (query: string, filters?: ProductFilters): Promise<ProductsResponse> => {
+    const params = new URLSearchParams({ q: query });
+    if (filters?.limit) params.append('limit', filters.limit.toString());
+    if (filters?.skip) params.append('skip', filters.skip.toString());
     const { data } = await apiClient.get<ProductsResponse>(
-      `/products/search?q=${encodeURIComponent(query)}&limit=${limit}`
+      `/products/search?${params.toString()}`
     );
     return data;
   },
 
-  getCategories: async (): Promise<string[]> => {
-    const { data } = await apiClient.get<string[]>('/products/categories');
+  getCategories: async (): Promise<ProductCategory[]> => {
+    const { data } = await apiClient.get<ProductCategory[]>('/products/categories');
     return data;
   },
 
-  getProductsByCategory: async (category: string, limit = 20): Promise<ProductsResponse> => {
+  getProductsByCategory: async (category: string, filters?: ProductFilters): Promise<ProductsResponse> => {
+    const params = new URLSearchParams();
+    if (filters?.limit) params.append('limit', filters.limit.toString());
+    if (filters?.skip) params.append('skip', filters.skip.toString());
+    const query = params.toString();
     const { data } = await apiClient.get<ProductsResponse>(
-      `/products/category/${category}?limit=${limit}`
+      `/products/category/${encodeURIComponent(category)}${query ? `?${query}` : ''}`
     );
     return data;
   },

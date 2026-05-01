@@ -1,3 +1,4 @@
+// Purpose of this file is to return errors based on status code.
 import { AxiosError } from 'axios';
 
 export const ERROR_MESSAGES = {

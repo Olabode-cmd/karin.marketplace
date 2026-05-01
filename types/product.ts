@@ -57,3 +57,9 @@ export interface ProductFilters {
   limit?: number;
   skip?: number;
 }
+
+export interface ProductCategory {
+  slug: string;
+  name: string;
+  url: string;
+}
