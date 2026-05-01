@@ -1,5 +1,6 @@
 import React from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { StyledText } from '@/components/styled-text';
 
 type LogoSize = 'sm' | 'md' | 'lg' | 'xl';
 type LogoMode = 'light' | 'dark';
@@ -10,10 +11,10 @@ interface LogoProps {
 }
 
 const sizeStyles: Record<LogoSize, { fontSize: number; dotSize: number }> = {
-  sm: { fontSize: 20, dotSize: 6 },
-  md: { fontSize: 28, dotSize: 8 },
-  lg: { fontSize: 40, dotSize: 10 },
-  xl: { fontSize: 56, dotSize: 14 },
+  sm: { fontSize: 20, dotSize: 4 },
+  md: { fontSize: 28, dotSize: 6 },
+  lg: { fontSize: 40, dotSize: 8 },
+  xl: { fontSize: 56, dotSize: 10 },
 };
 
 const modeStyles: Record<LogoMode, string> = {
@@ -27,12 +28,14 @@ export const Logo: React.FC<LogoProps> = ({ size = 'md', mode = 'dark' }) => {
 
   return (
     <View className="flex-row items-end">
-      <Text
-        className={`${textColor} font-bold tracking-tight`}
-        style={{ fontSize, lineHeight: fontSize * 1.2 }}
+      <StyledText
+        variant={size === 'xl' ? 'h1' : size === 'lg' ? 'h2' : size === 'md' ? 'h3' : 'h4'}
+        weight="bold"
+        className={textColor}
+        style={{ letterSpacing: -0.5, lineHeight: fontSize * 1.2 }}
       >
         karin
-      </Text>
+      </StyledText>
       <View
         className={mode === 'light' ? 'bg-white' : 'bg-primary'}
         style={{

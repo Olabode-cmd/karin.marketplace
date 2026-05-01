@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, TextInput, Text, TouchableOpacity, TextInputProps } from 'react-native';
+import { View, TextInput, TouchableOpacity, TextInputProps } from 'react-native';
+import { Label, Caption, StyledText } from '@/components/styled-text';
 
 interface InputProps extends TextInputProps {
   label?: string;
@@ -24,9 +25,9 @@ export const Input: React.FC<InputProps> = ({
   return (
     <View className={`${containerClassName}`}>
       {label && (
-        <Text className="text-sm font-medium text-gray-700 mb-2">
+        <Label className="text-gray-700 mb-2">
           {label}
-        </Text>
+        </Label>
       )}
       
       <View
@@ -51,15 +52,15 @@ export const Input: React.FC<InputProps> = ({
       </View>
       
       {error && (
-        <Text className="text-sm text-red-500 mt-1">
+        <Caption className="text-red-500 mt-1">
           {error}
-        </Text>
+        </Caption>
       )}
       
       {helperText && !error && (
-        <Text className="text-sm text-gray-500 mt-1">
+        <Caption className="text-gray-500 mt-1">
           {helperText}
-        </Text>
+        </Caption>
       )}
     </View>
   );
@@ -76,9 +77,9 @@ export const PasswordInput: React.FC<PasswordInputProps> = (props) => {
       secureTextEntry={!showPassword}
       rightIcon={
         <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
-          <Text className="text-primary font-medium text-sm">
+          <StyledText variant="caption" weight="semibold" className="text-primary">
             {showPassword ? 'Hide' : 'Show'}
-          </Text>
+          </StyledText>
         </TouchableOpacity>
       }
     />

@@ -1,10 +1,10 @@
 import React, { useCallback } from "react";
 import {
-  Text,
   ActivityIndicator,
   TouchableOpacityProps,
   Pressable,
 } from "react-native";
+import { StyledText } from "@/components/styled-text";
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -122,15 +122,13 @@ export const Button: React.FC<ButtonProps> = ({
           size="small"
         />
       ) : (
-        <Text
-          className={`
-            ${textVariantStyles[variant]}
-            ${textSizeStyles[size]}
-            font-medium
-          `}
+        <StyledText
+          variant={size === "lg" ? "body" : "caption"}
+          weight="semibold"
+          className={`${textVariantStyles[variant]} ${textSizeStyles[size]}`}
         >
           {children}
-        </Text>
+        </StyledText>
       )}
     </AnimatedPressable>
   );
