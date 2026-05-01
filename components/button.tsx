@@ -1,8 +1,26 @@
-import React from 'react';
-import { TouchableOpacity, Text, ActivityIndicator, TouchableOpacityProps } from 'react-native';
+import React, { useCallback } from "react";
+import {
+  Text,
+  ActivityIndicator,
+  TouchableOpacityProps,
+  Pressable,
+} from "react-native";
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  withSequence,
+  withSpring,
+} from "react-native-reanimated";
+import * as Haptics from "expo-haptics";
 
-type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
-type ButtonSize = 'sm' | 'md' | 'lg';
+type ButtonVariant =
+  | "primary"
+  | "secondary"
+  | "outline"
+  | "ghost"
+  | "danger"
+  | "light";
+type ButtonSize = "sm" | "md" | "lg";
 
 interface ButtonProps extends TouchableOpacityProps {
   variant?: ButtonVariant;
@@ -10,64 +28,97 @@ interface ButtonProps extends TouchableOpacityProps {
   loading?: boolean;
   children: React.ReactNode;
   fullWidth?: boolean;
+  haptic?: boolean;
 }
 
 const variantStyles: Record<ButtonVariant, string> = {
-  primary: 'bg-primary active:bg-primary-dark',
-  secondary: 'bg-gray-800 active:bg-gray-900',
-  outline: 'bg-transparent border-2 border-primary active:bg-primary/10',
-  ghost: 'bg-transparent active:bg-gray-100',
-  danger: 'bg-red-500 active:bg-red-600',
+  primary: "bg-primary border-2 border-primary",
+  secondary: "bg-gray-800",
+  outline: "bg-transparent border-2 border-primary",
+  ghost: "bg-transparent",
+  danger: "bg-red-500",
+  light: "bg-white/15",
 };
 
 const textVariantStyles: Record<ButtonVariant, string> = {
-  primary: 'text-white',
-  secondary: 'text-white',
-  outline: 'text-primary',
-  ghost: 'text-gray-900',
-  danger: 'text-white',
+  primary: "text-white",
+  secondary: "text-white",
+  outline: "text-primary",
+  ghost: "text-gray-900",
+  danger: "text-white",
+  light: "text-white",
 };
 
 const sizeStyles: Record<ButtonSize, string> = {
-  sm: 'px-4 py-2',
-  md: 'px-6 py-3',
-  lg: 'px-8 py-4',
+  sm: "px-5 py-3",
+  md: "px-6 py-4",
+  lg: "px-8 py-6",
 };
 
 const textSizeStyles: Record<ButtonSize, string> = {
-  sm: 'text-sm',
-  md: 'text-base',
-  lg: 'text-lg',
+  sm: "text-sm",
+  md: "text-base",
+  lg: "text-lg",
 };
 
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
 export const Button: React.FC<ButtonProps> = ({
-  variant = 'primary',
-  size = 'md',
+  variant = "primary",
+  size = "md",
   loading = false,
   children,
   fullWidth = false,
   disabled,
-  className = '',
+  haptic = false,
+  className = "",
+  onPress,
   ...props
 }) => {
   const isDisabled = disabled || loading;
+  const scale = useSharedValue(1);
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: scale.value }],
+  }));
+
+  const handlePress = useCallback(
+    (e: any) => {
+      if (haptic) {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      }
+
+      // Subtle bounce: dip slightly then spring back
+      scale.value = withSequence(
+        withSpring(0.96, { damping: 10, stiffness: 400, mass: 0.4 }),
+        withSpring(1, { damping: 12, stiffness: 300, mass: 0.4 }),
+      );
+
+      onPress?.(e);
+    },
+    [haptic, onPress, scale],
+  );
 
   return (
-    <TouchableOpacity
+    <AnimatedPressable
+      style={animatedStyle}
+      onPress={handlePress}
+      disabled={isDisabled}
       className={`
         ${variantStyles[variant]}
         ${sizeStyles[size]}
-        ${fullWidth ? 'w-full' : ''}
-        ${isDisabled ? 'opacity-50' : ''}
-        rounded-lg items-center justify-center flex-row
+        ${fullWidth ? "w-full" : ""}
+        ${isDisabled ? "opacity-40" : ""}
+        rounded-full items-center justify-center flex-row
         ${className}
       `}
-      disabled={isDisabled}
       {...props}
     >
       {loading ? (
         <ActivityIndicator
-          color={variant === 'outline' || variant === 'ghost' ? '#639922' : '#ffffff'}
+          color={
+            variant === "outline" || variant === "ghost" ? "#639922" : "#ffffff"
+          }
           size="small"
         />
       ) : (
@@ -75,12 +126,12 @@ export const Button: React.FC<ButtonProps> = ({
           className={`
             ${textVariantStyles[variant]}
             ${textSizeStyles[size]}
-            font-semibold
+            font-medium
           `}
         >
           {children}
         </Text>
       )}
-    </TouchableOpacity>
+    </AnimatedPressable>
   );
 };
