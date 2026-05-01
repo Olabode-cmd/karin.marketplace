@@ -30,7 +30,7 @@ export default function LoginScreen() {
   const onSubmit = async (data: LoginFormData) => {
     try {
       await authService.login(data);
-      router.replace('/(protected)/(tabs)');
+      router.replace('/(protected)/(tabs)' as any);
     } catch {
       Toast.show({
         type: 'error',
