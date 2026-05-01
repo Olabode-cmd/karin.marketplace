@@ -23,15 +23,15 @@ const getFontFamily = (isHeading: boolean, weight: TextWeight): string => {
   if (isHeading) {
     switch (weight) {
       case 'regular':
-        return 'Inter_400Regular';
+        return 'DMSans_400Regular';
       case 'medium':
-        return 'Inter_500Medium';
+        return 'DMSans_500Medium';
       case 'semibold':
-        return 'Inter_600SemiBold';
+        return 'DMSans_600SemiBold';
       case 'bold':
-        return 'Inter_700Bold';
+        return 'DMSans_700Bold';
       default:
-        return 'Inter_600SemiBold';
+        return 'DMSans_600SemiBold';
     }
   } else {
     switch (weight) {
