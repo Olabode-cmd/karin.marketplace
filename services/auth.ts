@@ -3,15 +3,9 @@ import * as SecureStore from 'expo-secure-store';
 import { STORAGE_KEYS } from '@/constants/config';
 import { AuthResponse, LoginCredentials, User } from '@/types';
 
-const AUTH_ENDPOINTS = {
-  LOGIN: '/auth/login',
-  REFRESH: '/auth/refresh',
-  ME: '/auth/me',
-} as const;
-
 export const authService = {
   login: async (credentials: LoginCredentials): Promise<AuthResponse> => {
-    const { data } = await apiClient.post<AuthResponse>(AUTH_ENDPOINTS.LOGIN, {
+    const { data } = await apiClient.post<AuthResponse>('/auth/login', {
       ...credentials,
       expiresInMins: 30,
     });
@@ -30,7 +24,7 @@ export const authService = {
     }
 
     const { data } = await apiClient.post<{ accessToken: string; refreshToken: string }>(
-      AUTH_ENDPOINTS.REFRESH,
+      '/auth/refresh',
       { refreshToken, expiresInMins: 30 }
     );
 
@@ -41,7 +35,7 @@ export const authService = {
   },
 
   getCurrentUser: async (): Promise<User> => {
-    const { data } = await apiClient.get<User>(AUTH_ENDPOINTS.ME);
+    const { data } = await apiClient.get<User>('/auth/me');
     return data;
   },
 

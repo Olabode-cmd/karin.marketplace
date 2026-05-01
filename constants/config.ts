@@ -26,7 +26,8 @@ export const QUERY_KEYS = {
 
 export const APP_CONFIG = {
   TAX_RATE: 0.08,
-  SHIPPING_COST: 10,
-  CURRENCY: 'USD',
-  CURRENCY_SYMBOL: '$',
+  SHIPPING_COST: 5000,
+  CURRENCY: 'NGN',
+  CURRENCY_SYMBOL: '₦',
+  DOLLAR_TO_NAIRA_MULTIPLIER: 1000,
 } as const;
