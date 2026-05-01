@@ -22,8 +22,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, style }) => {
   return (
     <Pressable
       onPress={() => router.push(`/(protected)/product/${product.id}` as any)}
-      className="flex-1 bg-white rounded-2xl overflow-hidden"
-      style={({ pressed }) => [{ opacity: pressed ? 0.92 : 1 }, style]}
+      className="bg-white rounded-2xl overflow-hidden"
+      style={({ pressed }) => [{ opacity: pressed ? 0.92 : 1, flex: 1 }, style]}
     >
       {/* Image */}
       <View className="bg-gray-50" style={{ aspectRatio: 1 }}>

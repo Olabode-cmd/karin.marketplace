@@ -61,7 +61,7 @@ export const useCategories = () => {
 
 export const useProductsByCategorySection = (category: string, limit = 10) => {
   return useQuery({
-    queryKey: [QUERY_KEYS.PRODUCTS, 'section', category, limit],
+    queryKey: ['category-section', category, limit],
     queryFn: () => productsService.getProductsByCategory(category, { limit }),
     enabled: !!category,
     staleTime: 5 * 60 * 1000,

@@ -53,7 +53,7 @@ export const Skeleton: React.FC<SkeletonProps> = ({
 export const ProductCardSkeleton: React.FC<{ horizontal?: boolean }> = ({ horizontal }) => (
   <View
     className="bg-white rounded-2xl overflow-hidden"
-    style={horizontal ? { width: 160 } : { width: '47%' }}
+    style={horizontal ? { width: 160, height: 290 } : { width: '47%' }}
   >
     <Skeleton height={horizontal ? 140 : 160} radius={0} />
     <View className="p-3 gap-2">

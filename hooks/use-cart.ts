@@ -6,6 +6,12 @@ import { Product } from '@/types';
 import { authService } from '@/services/auth';
 import Toast from 'react-native-toast-message';
 
+/**
+ * Cart data is stored with username as an identifier to prevent
+ * a case where user B logs into the account on the device
+ * but sees the cart for user A
+ */
+
 const useUsername = () =>
   useQuery({
     queryKey: ['username'],

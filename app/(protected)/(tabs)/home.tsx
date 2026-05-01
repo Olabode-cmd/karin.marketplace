@@ -1,8 +1,7 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 import {
   View,
   TextInput,
-  FlatList,
   Pressable,
   ScrollView,
   RefreshControl,
@@ -13,20 +12,28 @@ import { CategorySection } from '@/components/products/category-section';
 import { SearchResults } from '@/components/products/search-results';
 import { HOME_CATEGORIES } from '@/constants/home-categories';
 import { Logo } from '@/components/logo';
+import { BodyText, H4 } from '@/components/styled-text';
 import { useDebounce } from '@/hooks/use-debounce';
 
 export default function HomeScreen() {
   const [search, setSearch] = useState('');
   const [refreshing, setRefreshing] = useState(false);
-  const refetchers = React.useRef<Array<() => Promise<void>>>([]);
+  const [emptyCount, setEmptyCount] = useState(0);
+  const refetchers = useRef<Array<() => Promise<void>>>([]);
 
   const debouncedSearch = useDebounce(search, 400);
   const isSearching = debouncedSearch.trim().length > 0;
+  const allEmpty = emptyCount === HOME_CATEGORIES.length;
 
   const onRefresh = useCallback(async () => {
+    setEmptyCount(0);
     setRefreshing(true);
     await Promise.all(refetchers.current.map((fn) => fn()));
     setRefreshing(false);
+  }, []);
+
+  const handleEmpty = useCallback(() => {
+    setEmptyCount((c) => c + 1);
   }, []);
 
   return (
@@ -59,8 +66,16 @@ export default function HomeScreen() {
       {/* Content */}
       {isSearching ? (
         <SearchResults query={debouncedSearch} />
+      ) : allEmpty ? (
+        <View className="flex-1 items-center justify-center px-8 gap-2">
+          <H4 weight="semibold" className="text-gray-900">No products available</H4>
+          <BodyText className="text-gray-400 text-center">
+            Pull down to refresh or check back later.
+          </BodyText>
+        </View>
       ) : (
         <ScrollView
+          style={{ flex: 1 }}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingTop: 8, paddingBottom: 32 }}
           refreshControl={
@@ -73,6 +88,7 @@ export default function HomeScreen() {
               slug={slug}
               label={label}
               onRefreshRef={(fn) => { refetchers.current[i] = fn; }}
+              onEmpty={handleEmpty}
             />
           ))}
         </ScrollView>
