@@ -55,7 +55,17 @@ export const useCategories = () => {
   return useQuery({
     queryKey: [QUERY_KEYS.CATEGORIES],
     queryFn: productsService.getCategories,
-    staleTime: 30 * 60 * 1000, // categories rarely change
+    staleTime: 30 * 60 * 1000,
+  });
+};
+
+export const useProductsByCategorySection = (category: string, limit = 10) => {
+  return useQuery({
+    queryKey: [QUERY_KEYS.PRODUCTS, 'section', category, limit],
+    queryFn: () => productsService.getProductsByCategory(category, { limit }),
+    enabled: !!category,
+    staleTime: 5 * 60 * 1000,
+    gcTime: 10 * 60 * 1000,
   });
 };
 

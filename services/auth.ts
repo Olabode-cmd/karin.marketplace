@@ -9,10 +9,11 @@ export const authService = {
       ...credentials,
       expiresInMins: 30,
     });
-    
+
     await SecureStore.setItemAsync(STORAGE_KEYS.AUTH_TOKEN, data.accessToken);
     await SecureStore.setItemAsync(STORAGE_KEYS.REFRESH_TOKEN, data.refreshToken);
-    
+    await SecureStore.setItemAsync(STORAGE_KEYS.USER_DATA, data.username);
+
     return data;
   },
 
@@ -42,9 +43,14 @@ export const authService = {
   logout: async (): Promise<void> => {
     await SecureStore.deleteItemAsync(STORAGE_KEYS.AUTH_TOKEN);
     await SecureStore.deleteItemAsync(STORAGE_KEYS.REFRESH_TOKEN);
+    await SecureStore.deleteItemAsync(STORAGE_KEYS.USER_DATA);
   },
 
   getStoredToken: async (): Promise<string | null> => {
     return await SecureStore.getItemAsync(STORAGE_KEYS.AUTH_TOKEN);
+  },
+
+  getStoredUsername: async (): Promise<string | null> => {
+    return await SecureStore.getItemAsync(STORAGE_KEYS.USER_DATA);
   },
 };

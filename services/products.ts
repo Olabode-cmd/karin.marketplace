@@ -37,11 +37,10 @@ export const productsService = {
   getProductsByCategory: async (category: string, filters?: ProductFilters): Promise<ProductsResponse> => {
     const params = new URLSearchParams();
     if (filters?.limit) params.append('limit', filters.limit.toString());
-    if (filters?.skip) params.append('skip', filters.skip.toString());
+    if (filters?.skip !== undefined && filters.skip > 0) params.append('skip', filters.skip.toString());
     const query = params.toString();
-    const { data } = await apiClient.get<ProductsResponse>(
-      `/products/category/${encodeURIComponent(category)}${query ? `?${query}` : ''}`
-    );
+    const url = `/products/category/${category}${query ? `?${query}` : ''}`;
+    const { data } = await apiClient.get<ProductsResponse>(url);
     return data;
   },
 };
